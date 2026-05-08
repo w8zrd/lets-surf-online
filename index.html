@@ -1,0 +1,523 @@
+<!doctype html>
+<html dir="ltr" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Let's Surf</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png">
+  <link rel="apple-touch-icon" sizes="256x256" href="icons/icon-256.png">
+  <script src="js/base-error-reporting.js"></script>
+  <script src="js/surf-error-reporting.js"></script>
+  <script src="js/load_time_data.m.js" type="module"></script>
+  <script src="js/strings.m.js" type="module"></script>
+  <link href="css/interface.css" rel="stylesheet">
+  <link href="css/online.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="manifest" href="appmanifest.json">
+</head>
+<body>
+
+<!-- AUTH GATE -->
+<div id="auth-gate">
+  <div id="auth-bg-shapes"></div>
+  <div id="auth-card">
+    <div id="auth-logo">
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="24" fill="#1565c0"/>
+        <path d="M10 28 Q18 14 24 22 Q30 30 38 16" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <circle cx="38" cy="16" r="4" fill="white"/>
+      </svg>
+      <span>Let's Surf</span>
+    </div>
+    <div id="auth-tabs">
+      <button class="auth-tab active" data-tab="guest">Guest</button>
+      <button class="auth-tab" data-tab="login">Sign In</button>
+      <button class="auth-tab" data-tab="signup">Sign Up</button>
+    </div>
+    <div id="tab-guest" class="auth-panel active">
+      <p class="auth-desc">Jump in instantly. Sign up to unlock friends &amp; global ranks.</p>
+      <input type="text" id="guest-name" placeholder="Pick a display name" maxlength="18" autocomplete="off" spellcheck="false"/>
+      <button id="btn-guest-play" class="auth-btn primary">Ride the Wave 🏄</button>
+    </div>
+    <div id="tab-login" class="auth-panel">
+      <input type="text" id="login-user" placeholder="Username" autocomplete="off" spellcheck="false"/>
+      <input type="password" id="login-pass" placeholder="Password" autocomplete="off"/>
+      <div id="login-error" class="auth-error"></div>
+      <button id="btn-login" class="auth-btn primary">Sign In</button>
+    </div>
+    <div id="tab-signup" class="auth-panel">
+      <input type="text" id="signup-user" placeholder="Username" maxlength="18" autocomplete="off" spellcheck="false"/>
+      <input type="password" id="signup-pass" placeholder="Password (8+ chars)" autocomplete="off"/>
+      <input type="text" id="signup-display" placeholder="Display name" maxlength="18" autocomplete="off" spellcheck="false"/>
+      <div id="signup-error" class="auth-error"></div>
+      <button id="btn-signup" class="auth-btn primary">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME SHELL -->
+<div id="game-shell" class="hidden">
+
+  <!-- TOP HUD -->
+  <div id="top-hud">
+    <div id="hud-player">
+      <div id="hud-avatar"></div>
+      <div id="hud-info">
+        <div id="hud-username">Surfer</div>
+        <div id="hud-trophies-count">🏆 <span id="hud-trophy-num">0</span></div>
+      </div>
+    </div>
+    <div id="hud-currency">
+      <div class="currency-pill gold">
+        <span class="currency-icon">🪙</span>
+        <span id="currency-gold">1,200</span>
+        <button class="currency-plus" id="buy-gold-btn">+</button>
+      </div>
+      <div class="currency-pill gem">
+        <span class="currency-icon">💎</span>
+        <span id="currency-gems">80</span>
+        <button class="currency-plus" id="buy-gems-btn">+</button>
+      </div>
+    </div>
+    <button id="hud-settings-btn">⚙️</button>
+  </div>
+
+  <!-- SCREENS -->
+  <div id="screens">
+
+    <!-- BATTLE -->
+    <div id="screen-battle" class="screen active">
+      <div id="battle-arena">
+        <div id="arena-label">Select Mode</div>
+        <div id="mode-cards">
+          <div class="mode-card" data-mode="endless">
+            <div class="mode-card-icon">🌊</div>
+            <div class="mode-card-name">Endless</div>
+            <div class="mode-card-desc">Ride as far as you can</div>
+          </div>
+          <div class="mode-card featured" data-mode="trophies">
+            <div class="mode-card-badge">RANKED</div>
+            <div class="mode-card-icon">🏆</div>
+            <div class="mode-card-name">Trophy Road</div>
+            <div class="mode-card-desc">Earn trophies &amp; climb ranks</div>
+          </div>
+          <div class="mode-card" data-mode="zigzag">
+            <div class="mode-card-icon">⚡</div>
+            <div class="mode-card-name">Zig Zag</div>
+            <div class="mode-card-desc">Slalom through gates</div>
+          </div>
+          <div class="mode-card" data-mode="timetrial">
+            <div class="mode-card-icon">⏱️</div>
+            <div class="mode-card-name">Time Trial</div>
+            <div class="mode-card-desc">Beat the clock</div>
+          </div>
+        </div>
+        <div id="play-section">
+          <div id="selected-mode-label">Endless Mode</div>
+          <button id="big-play-btn"><span>PLAY</span></button>
+          <div id="play-deck-row">
+            <div id="play-character-preview" class="preview-pill">
+              <span id="play-char-icon">🏄</span>
+              <span id="play-char-name">Classic</span>
+            </div>
+            <div id="play-board-preview" class="preview-pill">
+              <span id="play-board-icon">🏂</span>
+              <span id="play-board-name">Standard</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TROPHIES -->
+    <div id="screen-trophies" class="screen">
+      <div class="screen-header"><div class="screen-title">Trophy Road</div></div>
+      <div class="screen-body">
+        <div id="trophy-road-summary">
+          <div id="trophy-count-circle"><span id="trophy-earned-count">0</span><small>trophies</small></div>
+          <div id="trophy-road-info">
+            <div>of <strong id="trophy-total-count">0</strong> total</div>
+            <div>XP: <strong id="trophy-xp">0</strong></div>
+          </div>
+        </div>
+        <div id="trophy-progress-bar"><div id="trophy-progress-fill"></div></div>
+        <div id="trophy-list"></div>
+      </div>
+    </div>
+
+    <!-- FRIENDS -->
+    <div id="screen-friends" class="screen">
+      <div class="screen-header"><div class="screen-title">Friends</div></div>
+      <div class="screen-body">
+        <div id="friend-add-row">
+          <input type="text" id="friend-add-input" placeholder="Search username…" spellcheck="false" autocomplete="off"/>
+          <button id="friend-add-btn">Add</button>
+        </div>
+        <div id="friend-add-msg" class="panel-msg"></div>
+        <div id="race-challenge-card" class="challenge-card hidden">
+          <div class="challenge-title">🏄 Race a Friend</div>
+          <p class="challenge-desc">Challenge an online friend. Winner earns a Race Trophy!</p>
+          <div id="mp-room-info"></div>
+          <button id="mp-invite-btn" class="cr-btn orange small">Send Race Invite</button>
+          <div id="mp-status" class="panel-msg"></div>
+        </div>
+        <div class="panel-section-title">Online Now 🟢</div>
+        <div id="friends-online-list" class="friends-list"></div>
+        <div class="panel-section-title">All Friends</div>
+        <div id="friends-all-list" class="friends-list"></div>
+        <div id="friends-empty" class="panel-empty hidden">No friends yet — add someone above!</div>
+      </div>
+    </div>
+
+    <!-- SHOP -->
+    <div id="screen-shop" class="screen">
+      <div class="screen-header"><div class="screen-title">Shop</div></div>
+      <div class="screen-body">
+
+        <!-- Currency legend -->
+        <div id="currency-legend">
+          <div class="legend-item"><span>🪙 Gold</span><span class="legend-desc">Earned by playing · buys Common, Rare &amp; Epic skins + Boosters &amp; Shields</span></div>
+          <div class="legend-item gem-legend"><span>💎 Gems</span><span class="legend-desc">Real money · unlocks Legendary skins &amp; Bundles</span></div>
+        </div>
+
+        <div id="shop-tabs">
+          <button class="shop-tab active" data-stab="characters">Characters</button>
+          <button class="shop-tab" data-stab="boards">Boards</button>
+          <button class="shop-tab" data-stab="boosters">Boosters</button>
+          <button class="shop-tab" data-stab="bundles">Bundles</button>
+          <button class="shop-tab" data-stab="gems">💎 Gems</button>
+        </div>
+
+        <div id="stab-characters" class="shop-panel active">
+          <div class="rarity-legend">
+            <span class="rl-item rarity-common">Common = Free</span>
+            <span class="rl-item rarity-rare">Rare = 🪙</span>
+            <span class="rl-item rarity-epic">Epic = 🪙🪙</span>
+            <span class="rl-item rarity-legendary">Legendary = 💎</span>
+          </div>
+          <div class="shop-grid" id="character-grid"></div>
+        </div>
+
+        <div id="stab-boards" class="shop-panel">
+          <div class="rarity-legend">
+            <span class="rl-item rarity-common">Common = Free</span>
+            <span class="rl-item rarity-rare">Rare = 🪙</span>
+            <span class="rl-item rarity-epic">Epic = 🪙🪙</span>
+            <span class="rl-item rarity-legendary">Legendary = 💎</span>
+          </div>
+          <div class="shop-grid" id="board-grid"></div>
+        </div>
+
+        <div id="stab-boosters" class="shop-panel">
+          <div class="booster-intro">
+            <strong>⚡ Boosters</strong> are consumable — buy charges with 🪙 Gold.<br>
+            Equip one before each run in the <strong>Loadout screen</strong>. Double-tap in-game to activate.
+          </div>
+          <div id="booster-grid"></div>
+          <div id="shield-shop"></div>
+        </div>
+
+        <div id="stab-bundles" class="shop-panel">
+          <div class="booster-intro">Bundles include exclusive skins at a 💎 Gem discount.</div>
+          <div id="bundle-list"></div>
+        </div>
+
+        <div id="stab-gems" class="shop-panel">
+          <div class="booster-intro">💎 <strong>Gems</strong> unlock Legendary skins &amp; Bundles. Choose a pack:</div>
+          <div id="gem-pack-list"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RANKS -->
+    <div id="screen-ranks" class="screen">
+      <div class="screen-header"><div class="screen-title">Global Ranks</div></div>
+      <div class="screen-body">
+        <div id="lb-tabs">
+          <button class="lb-tab active" data-mode="endless">Endless</button>
+          <button class="lb-tab" data-mode="timetrial">Time Trial</button>
+          <button class="lb-tab" data-mode="zigzag">Zig Zag</button>
+        </div>
+        <div id="lb-list"></div>
+      </div>
+    </div>
+
+
+    <!-- SETTINGS SCREEN -->
+    <div id="screen-settings-screen" class="screen">
+      <div class="screen-header"><div class="screen-title">Settings</div></div>
+      <div class="screen-body">
+
+        <!-- ACCOUNT -->
+        <div class="settings-group">
+          <div class="settings-group-title">Account</div>
+          <div class="settings-row-block">
+            <div class="srb-left">
+              <div id="sg-avatar" class="sg-avatar"></div>
+              <div>
+                <div id="sg-username" class="sg-name">Surfer</div>
+                <div id="sg-tag" class="tag-guest">GUEST</div>
+              </div>
+            </div>
+            <button id="sg-logout-btn" class="cr-btn small">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- GAME SETTINGS -->
+        <div class="settings-group">
+          <div class="settings-group-title">Game</div>
+
+          <!-- Theme -->
+          <div class="settings-item">
+            <div class="settings-item-label">
+              <span class="settings-item-icon">🎨</span>
+              <div>
+                <div class="settings-item-name">Theme</div>
+                <div class="settings-item-desc">Changes the visual world</div>
+              </div>
+            </div>
+            <div class="settings-toggle-group" id="theme-toggle">
+              <button class="stg-btn active" data-val="surf">🌊 Surf</button>
+              <button class="stg-btn" data-val="ski">🎿 Ski</button>
+            </div>
+          </div>
+
+          <!-- Game Mode -->
+          <div class="settings-item">
+            <div class="settings-item-label">
+              <span class="settings-item-icon">🎮</span>
+              <div>
+                <div class="settings-item-name">Game Mode</div>
+                <div class="settings-item-desc">Changes default mode on home screen</div>
+              </div>
+            </div>
+            <div class="settings-toggle-group" id="mode-toggle">
+              <button class="stg-btn active" data-val="endless">Endless</button>
+              <button class="stg-btn" data-val="timetrial">Time Trial</button>
+              <button class="stg-btn" data-val="zigzag">Zig Zag</button>
+            </div>
+          </div>
+
+          <!-- High Visibility -->
+          <div class="settings-item">
+            <div class="settings-item-label">
+              <span class="settings-item-icon">👁️</span>
+              <div>
+                <div class="settings-item-name">High Visibility</div>
+                <div class="settings-item-desc">Larger hitboxes, bolder outlines</div>
+              </div>
+            </div>
+            <label class="sg-switch">
+              <input type="checkbox" id="toggle-highvis">
+              <span class="sg-slider"></span>
+            </label>
+          </div>
+
+          <!-- Reduced Speed -->
+          <div class="settings-item">
+            <div class="settings-item-label">
+              <span class="settings-item-icon">🐢</span>
+              <div>
+                <div class="settings-item-name">Reduced Speed</div>
+                <div class="settings-item-desc">Slows the game for easier play</div>
+              </div>
+            </div>
+            <label class="sg-switch">
+              <input type="checkbox" id="toggle-speed">
+              <span class="sg-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- SHARE -->
+        <div class="settings-group">
+          <div class="settings-group-title">Share</div>
+          <div class="settings-item">
+            <div class="settings-item-label">
+              <span class="settings-item-icon">🔗</span>
+              <div>
+                <div class="settings-item-name">Share with a friend</div>
+                <div class="settings-item-desc">Copy the game link to clipboard</div>
+              </div>
+            </div>
+            <button id="sg-share-btn" class="cr-btn small">Copy Link</button>
+          </div>
+          <div class="settings-item">
+            <div class="settings-item-label">
+              <span class="settings-item-icon">📤</span>
+              <div>
+                <div class="settings-item-name">Share score</div>
+                <div class="settings-item-desc">Share your best run</div>
+              </div>
+            </div>
+            <button id="sg-score-share-btn" class="cr-btn small">Share</button>
+          </div>
+        </div>
+
+        <!-- HOW TO PLAY -->
+        <div class="settings-group">
+          <div class="settings-group-title">Help</div>
+          <div class="settings-item" id="howtoplay-toggle" style="cursor:pointer">
+            <div class="settings-item-label">
+              <span class="settings-item-icon">❓</span>
+              <div>
+                <div class="settings-item-name">How to Play</div>
+                <div class="settings-item-desc">Controls and tips</div>
+              </div>
+            </div>
+            <span style="color:rgba(255,255,255,.4);font-size:18px">›</span>
+          </div>
+          <div id="howtoplay-content" class="howtoplay-body hidden">
+            <div class="htp-row"><span>📱 Touch</span><span>Swipe/tap to steer · Double-tap for boost</span></div>
+            <div class="htp-row"><span>🖱️ Mouse</span><span>Move mouse to steer · Right-click for boost</span></div>
+            <div class="htp-row"><span>⌨️ Keys</span><span>Arrow/WASD to steer · F for boost</span></div>
+            <div class="htp-row"><span>🎮 Controller</span><span>Thumbstick/D-pad · RT for boost</span></div>
+          </div>
+        </div>
+
+        <!-- RANKS + LEADERBOARD shortcut -->
+        <div class="settings-group">
+          <div class="settings-group-title">Leaderboard</div>
+          <div class="settings-item" id="sg-ranks-link" style="cursor:pointer">
+            <div class="settings-item-label">
+              <span class="settings-item-icon">📊</span>
+              <div>
+                <div class="settings-item-name">Global Ranks</div>
+                <div class="settings-item-desc">See who&apos;s on top across all modes</div>
+              </div>
+            </div>
+            <span style="color:rgba(255,255,255,.4);font-size:18px">›</span>
+          </div>
+        </div>
+
+        <!-- DANGER ZONE -->
+        <div class="settings-group danger-group">
+          <div class="settings-group-title">Data</div>
+          <div class="settings-item">
+            <div class="settings-item-label">
+              <span class="settings-item-icon">🗑️</span>
+              <div>
+                <div class="settings-item-name">Reset Stats</div>
+                <div class="settings-item-desc">Clears all high scores. Cannot be undone.</div>
+              </div>
+            </div>
+            <button id="sg-reset-btn" class="cr-btn danger small">Reset</button>
+          </div>
+        </div>
+
+        <!-- CREDITS note -->
+        <div class="settings-credits">
+          Let's Surf is built on the Microsoft Edge Surf game.<br>
+          Online features powered by this app layer.
+        </div>
+
+      </div><!-- /screen-body -->
+    </div><!-- /screen-settings-screen -->
+
+  </div><!-- /screens -->
+
+  <div id="hamburger-container"></div>
+  <div id="modal-root"></div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav">
+    <button class="nav-btn" data-screen="trophies"><span class="nav-icon">🏆</span><span class="nav-label">Trophies</span></button>
+    <button class="nav-btn" data-screen="friends"><span class="nav-icon">👥</span><span class="nav-label">Friends</span><span id="friends-badge" class="nav-badge hidden">0</span></button>
+    <button class="nav-btn nav-surf active" data-screen="battle"><span class="nav-icon">🏄</span><span class="nav-label">Surf</span></button>
+    <button class="nav-btn" data-screen="shop"><span class="nav-icon">🛒</span><span class="nav-label">Shop</span></button>
+    <button class="nav-btn" data-screen="ranks"><span class="nav-icon">📊</span><span class="nav-label">Ranks</span></button>
+    <button class="nav-btn" data-screen="settings-screen"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></button>
+  </nav>
+
+  <!-- LOADOUT MODAL -->
+  <div id="loadout-modal" class="hidden">
+    <div id="loadout-card">
+      <div class="loadout-header">
+        <div class="loadout-title">⚔️ Loadout</div>
+        <button id="loadout-modal-close" class="panel-close">✕</button>
+      </div>
+
+      <div class="loadout-section-title">🛡️ Shields <span class="lo-hint">1 free · stack up to 5</span></div>
+      <div id="loadout-shield-row">
+        <div id="loadout-shield-display">
+          <span id="loadout-shield-count">1</span> shield(s)
+        </div>
+        <div id="loadout-shield-stock"></div>
+      </div>
+      <div id="loadout-shield-buy"></div>
+
+      <div class="loadout-section-title">⚡ Booster <span class="lo-hint">Pick one · double-tap to activate</span></div>
+      <div id="loadout-booster-grid"></div>
+
+      <div id="loadout-summary">
+        <div class="lo-sum-row"><span>Shields this run:</span><strong id="loadout-summary-shields">1</strong></div>
+        <div class="lo-sum-row"><span>Active booster:</span><strong id="loadout-summary-booster">None</strong></div>
+      </div>
+
+      <button id="loadout-play-btn" class="cr-btn orange">Let's Go! 🏄</button>
+    </div>
+  </div>
+
+  <!-- SKIN / BUY MODAL -->
+  <div id="skin-modal" class="hidden">
+    <div id="skin-modal-card">
+      <div id="skin-modal-icon"></div>
+      <div id="skin-modal-rarity" class="skin-modal-rarity"></div>
+      <div id="skin-modal-name"></div>
+      <div id="skin-modal-desc"></div>
+      <div id="skin-modal-price"></div>
+      <div id="skin-modal-gem-note" class="skin-modal-gem-note"></div>
+      <div id="skin-modal-actions">
+        <button id="skin-modal-buy" class="cr-btn orange">Buy</button>
+        <button id="skin-modal-close" class="cr-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="settings-drawer" class="hidden">
+    <div id="settings-card">
+      <div class="settings-title">Settings</div>
+      <div class="settings-row"><span>Account</span><strong id="settings-username"></strong></div>
+      <div class="settings-row"><span>Tag</span><div id="hud-tag" class="tag-guest">GUEST</div></div>
+      <button id="settings-logout" class="cr-btn orange small" style="margin-top:14px;width:100%">Sign Out</button>
+      <button id="settings-close" class="cr-btn small" style="margin-top:8px;width:100%">Close</button>
+    </div>
+  </div>
+
+  <!-- RACE OVERLAY -->
+  <div id="race-overlay" class="hidden">
+    <div class="race-side"><div class="race-label">You</div><div class="race-score" id="race-score-you">0</div><div class="race-bar-wrap"><div class="race-bar" id="race-bar-you"></div></div></div>
+    <div id="race-vs">VS</div>
+    <div class="race-side"><div class="race-label" id="race-opponent-name">Opponent</div><div class="race-score" id="race-score-them">0</div><div class="race-bar-wrap"><div class="race-bar bar-them" id="race-bar-them"></div></div></div>
+  </div>
+
+  <!-- INVITE TOAST -->
+  <div id="invite-toast" class="hidden">
+    <div id="invite-toast-text">🏄 <strong id="invite-from"></strong> challenges you!</div>
+    <div id="invite-toast-actions">
+      <button id="invite-accept" class="cr-btn green small">Accept</button>
+      <button id="invite-decline" class="cr-btn small">Decline</button>
+    </div>
+  </div>
+
+  <!-- TROPHY / NOTICE TOAST -->
+  <div id="trophy-toast" class="hidden">
+    <div id="trophy-toast-icon">🏆</div>
+    <div id="trophy-toast-body">
+      <div id="trophy-toast-title">Trophy Unlocked!</div>
+      <div id="trophy-toast-name"></div>
+    </div>
+  </div>
+
+</div><!-- /game-shell -->
+
+<script src="js/lib_react.chunk.js" type="module"></script>
+<script src="js/lib_common.chunk.js" type="module"></script>
+<script src="js/surf.bundle.js" type="module"></script>
+<script src="register-sw.js"></script>
+<script src="js/online.js"></script>
+</body>
+</html>
